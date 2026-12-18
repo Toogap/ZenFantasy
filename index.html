@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZenFantasy">
 <meta name="application-name" content="ZenFantasy">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="A mobile-first fantasy basketball tool for a 10-team Yahoo head-to-head points league. Sort and filter player stats, build hypothetical trades with players and draft picks to get a letter grade, projected fantasy points, wins added and an acceptance meter, see projected final standings and a predicted playoff bracket, and browse a radar of waiver pickups and buy-low trade targets. Black with gold and orange accents and a glossy gold logo and a floating glass MENU pill that opens the sections, like a sports stats app or trade analyzer.">
@@ -253,7 +253,7 @@ nav.tabs svg{width:22px;height:22px}
 
 <script>
 window.HIST=null;window.HISTP=fetch('history.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j;return j}).catch(()=>null);
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(D=>{
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(D=>new Promise(res=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>res(D),{once:true}):res(D))).then(D=>{
 const $=s=>document.querySelector(s);
 const SHORT={1:"Grizzlies",2:"Epstein’s",3:"Union",4:"Robs",5:"Bean Ballas",6:"Spliff",7:"Fibbers",8:"Tegridy",9:"Clams",10:"Hoopers"};
 const TEAMS={};for(const k in D.teams){const t=D.teams[k];TEAMS[k]={...t,s:SHORT[k]||t.n.replace(/^The /,'')}}
@@ -517,7 +517,7 @@ window.addEventListener('hashchange',route);route();
 }).catch(e=>{console.error(e);document.getElementById('v-stats').classList.add('on');document.getElementById('v-stats').insertAdjacentHTML('afterbegin','<p class="bad">Couldn’t load the league data. Reload the page.</p>')});
 </script>
 <style>
-#dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;flex-direction:column;align-items:center}
+#dock{position:fixed;left:50%;bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));transform:translateX(-50%);z-index:25;display:flex;flex-direction:column;align-items:center}
 #menuBtn{position:relative;width:124px;height:42px;border:0;padding:0;border-radius:999px;background:linear-gradient(180deg,rgba(40,40,48,.85),rgba(8,8,12,.92));box-shadow:0 10px 28px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.3,.7,.4,1);touch-action:manipulation}
 #menuBtn.down{transform:translateY(2px) scale(.965)}
 #menuBtn canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:999px;display:block;pointer-events:none}
