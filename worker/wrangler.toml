@@ -1,0 +1,13 @@
+name = "zenfantasy-login"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# The page that may use this helper, and where people land after signing in.
+ALLOWED_ORIGIN = "https://toogap.github.io"
+APP_URL = "https://toogap.github.io/ZenFantasy/"
+
+# YAHOO_CLIENT_ID and YAHOO_CLIENT_SECRET are secrets. Set them with
+#   npx wrangler secret put YAHOO_CLIENT_ID
+#   npx wrangler secret put YAHOO_CLIENT_SECRET
+# or in the Cloudflare dashboard (Worker > Settings > Variables and Secrets).

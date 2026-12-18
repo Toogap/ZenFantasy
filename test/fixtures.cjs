@@ -1,0 +1,77 @@
+// Sample Yahoo Fantasy API XML, shaped like Yahoo's real responses.
+// makeLeague() builds a whole fake league (any team count) for end-to-end tests.
+const NS = 'xmlns:yahoo="http://www.yahooapis.com/v1/base.rng" xmlns="http://fantasysports.yahooapis.com/fantasy/v2/base.rng"';
+const wrap = (inner) => `<?xml version="1.0" encoding="UTF-8"?>\n<fantasy_content xml:lang="en-US" yahoo:uri="/fantasy/v2/x" time="30ms" copyright="Data provided by Yahoo! and STATS, LLC" refresh_rate="60" ${NS}>${inner}</fantasy_content>`;
+
+const leagueXml = (L) => `<league><league_key>${L.key}</league_key><league_id>${L.key.split('.l.')[1]}</league_id><name><![CDATA[${L.name}]]></name><url>https://basketball.fantasysports.yahoo.com/nba/${L.key.split('.l.')[1]}</url><logo_url/><draft_status>postdraft</draft_status><num_teams>${L.n}</num_teams><edit_key>2026-12-18</edit_key><weekly_deadline/><league_update_timestamp>1797000000</league_update_timestamp><scoring_type>headpoint</scoring_type><league_type>private</league_type><renew/><renewed/><felo_tier>gold</felo_tier><iris_group_chat_id/><allow_add_to_dl_extra_pos>1</allow_add_to_dl_extra_pos><is_pro_league>0</is_pro_league><is_cash_league>0</is_cash_league><current_week>${L.cur}</current_week><start_week>1</start_week><start_date>2026-10-20</start_date><end_week>${L.end}</end_week><end_date>2027-04-04</end_date><is_finished>0</is_finished><is_plus_league>0</is_plus_league><game_code>nba</game_code><season>2026</season></league>`;
+
+const MODS = { 3: -0.5, 4: 0.5, 12: 1, 15: 1, 16: 1.5, 17: 2, 18: 2, 19: -1, 21: -0.5 };
+const CATS = [[0, 'Games Played', 'GP', 1], [2, 'Minutes Played', 'MIN', 1], [3, 'Field Goals Attempted', 'FGA', 0], [4, 'Field Goals Made', 'FGM', 0], [12, 'Points Scored', 'PTS', 0], [15, 'Total Rebounds', 'REB', 0], [16, 'Assists', 'AST', 0], [17, 'Steals', 'ST', 0], [18, 'Blocked Shots', 'BLK', 0], [19, 'Turnovers', 'TO', 0], [21, 'Personal Fouls', 'PF', 0]];
+const settingsXml = (L, { withGP = true } = {}) => wrap(`<league>${leagueXml(L).slice(8, -9)}<settings><draft_type>live</draft_type><is_auction_draft>0</is_auction_draft><scoring_type>headpoint</scoring_type><uses_playoff>1</uses_playoff><has_playoff_consolation_games>1</has_playoff_consolation_games><playoff_start_week>${L.playoffStart}</playoff_start_week><uses_playoff_reseeding>0</uses_playoff_reseeding><uses_lock_eliminated_teams>1</uses_lock_eliminated_teams><num_playoff_teams>${L.po}</num_playoff_teams><num_playoff_consolation_teams>4</num_playoff_consolation_teams><waiver_type>R</waiver_type><waiver_rule>gametime</waiver_rule><uses_faab>0</uses_faab><draft_time>1791633600</draft_time><draft_pick_time>90</draft_pick_time><post_draft_players>W</post_draft_players><max_teams>${L.n}</max_teams><waiver_time>2</waiver_time><trade_end_date>2027-02-26</trade_end_date><trade_ratify_type>vote</trade_ratify_type><trade_reject_time>2</trade_reject_time><player_pool>ALL</player_pool><cant_cut_list>yahoo</cant_cut_list><roster_positions>${[['PG', 1], ['SG', 1], ['G', 1], ['SF', 1], ['PF', 1], ['F', 1], ['C', 1], ['Util', 2], ['BN', 4], ['IL', 3]].map(([p, c]) => `<roster_position><position>${p}</position><position_type>P</position_type><count>${c}</count><is_starting_position>${p === 'BN' || p === 'IL' ? 0 : 1}</is_starting_position></roster_position>`).join('')}</roster_positions><stat_categories><stats>${CATS.filter(c => withGP || c[0] !== 0).map(([id, n, d, disp]) => `<stat><stat_id>${id}</stat_id><enabled>1</enabled><name>${n}</name><display_name>${d}</display_name><sort_order>1</sort_order><position_type>P</position_type><stat_position_types><stat_position_type><position_type>P</position_type></stat_position_type></stat_position_types>${disp ? '<is_only_display_stat>1</is_only_display_stat>' : ''}</stat>`).join('')}</stats></stat_categories><stat_modifiers><stats>${Object.entries(MODS).map(([id, v]) => `<stat><stat_id>${id}</stat_id><value>${v}</value></stat>`).join('')}</stats></stat_modifiers></settings></league>`);
+
+const teamName = (t) => t === 1 ? 'The Robs' : t === 2 ? 'Bean & Ballas <B>' : `Team ${t}`;
+function makeLeague({ n = 12, po = 8, cur = 8, end = 22, playoffStart = 20, key = '466.l.777', name = 'Test League', withGP = true } = {}) {
+  const L = { n, po, cur, end, playoffStart, key, name };
+  const gk = key.split('.l.')[0];
+  const teams = Array.from({ length: n }, (_, i) => i + 1);
+  const tk = t => `${key}.t.${t}`;
+  // 13 players per team + 60 free agents + 5 on waivers. ids 1000+
+  const players = [];
+  let pid = 1000;
+  const mk = (owner, slot) => { const id = pid++; const q = (id * 7919) % 97 / 97; const gp = 10 + Math.round(q * 18); players.push({ id, owner, slot, gp, pts: 8 + q * 22, reb: 2 + q * 8, ast: 1 + q * 6, st: q * 1.5, blk: q, to: 1 + q * 2, pf: 1.5 + q, fgm: 3 + q * 7, fga: 7 + q * 12, min: 18 + q * 16, status: id % 17 === 0 ? 'INJ' : id % 13 === 0 ? 'GTD' : '' }); };
+  for (const t of teams) for (let i = 0; i < 13; i++) mk(t, ['PG', 'SG', 'G', 'SF', 'PF', 'F', 'C', 'Util', 'Util', 'BN', 'BN', 'BN', 'IL'][i]);
+  for (let i = 0; i < 60; i++) mk(0, '');
+  for (let i = 0; i < 5; i++) mk(-1, '');
+  const byId = Object.fromEntries(players.map(p => [p.id, p]));
+  const pkey = p => `${gk}.p.${p.id}`;
+  const statBlock = (p, type) => {
+    if (type === null) return '';
+    const g = type === 'lastmonth' ? Math.min(p.gp, 12) : p.gp;
+    const f = type === 'average_season' ? 1 : g;
+    const v = { 0: type === 'average_season' ? '-' : g, 2: (p.min * f).toFixed(type === 'average_season' ? 1 : 0), 3: p.fga * f, 4: p.fgm * f, 12: p.pts * f, 15: p.reb * f, 16: p.ast * f, 17: p.st * f, 18: p.blk * f, 19: p.to * f, 21: p.pf * f };
+    const ids = CATS.map(c => c[0]).filter(id => withGP || id !== 0);
+    return `<player_stats><coverage_type>${type}</coverage_type><season>2026</season><stats>${ids.map(id => `<stat><stat_id>${id}</stat_id><value>${typeof v[id] === 'number' ? +v[id].toFixed(1) : v[id]}</value></stat>`).join('')}</stats></player_stats>`;
+  };
+  const playerXml = (p, extra = '') => `<player><player_key>${pkey(p)}</player_key><player_id>${p.id}</player_id><name><full>Player ${p.id}</full><first>Player</first><last>${p.id}</last><ascii_first>Player</ascii_first><ascii_last>${p.id}</ascii_last></name>${p.status ? `<status>${p.status}</status><status_full>Injured</status_full>` : ''}<editorial_player_key>nba.p.${p.id}</editorial_player_key><editorial_team_key>nba.t.${p.id % 30}</editorial_team_key><editorial_team_full_name>Somewhere</editorial_team_full_name><editorial_team_abbr>${['Bos', 'Lal', 'Den'][p.id % 3]}</editorial_team_abbr><uniform_number>${p.id % 99}</uniform_number><display_position>${p.id % 2 ? 'PG,SG' : 'C'}</display_position><headshot><url>https://s.yimg.com/iu/api/res/1.2/abc--~C/YXBwaWQ9eXNwb3J0cztjaD0yMzM2O2NyPTE7Y3c9MTc5MDtkeD04NTc7ZHk9MDtmaT11bGNyb3A7aD02MDtxPTEwMDt3PTQ2/https://s.yimg.com/xe/i/us/sp/v/nba_cutout/players_l/20251020/${p.id}.png</url><size>small</size></headshot><image_url>https://s.yimg.com/x/${p.id}.png</image_url><is_undroppable>0</is_undroppable><position_type>P</position_type><primary_position>${p.id % 2 ? 'PG' : 'C'}</primary_position><eligible_positions><position>${p.id % 2 ? 'PG' : 'C'}</position><position>Util</position></eligible_positions>${extra}</player>`;
+
+  const routes = {};
+  routes['users;use_login=1/games;game_keys=nba/leagues'] = wrap(`<users count="1"><user><guid>ABC</guid><games count="1"><game><game_key>${gk}</game_key><game_id>${gk}</game_id><name>Basketball</name><code>nba</code><type>full</type><season>2026</season><leagues count="1">${leagueXml(L)}</leagues></game></games></user></users>`);
+  routes['users;use_login=1/games;game_keys=nba/teams'] = wrap(`<users count="1"><user><guid>ABC</guid><games count="1"><game><game_key>${gk}</game_key><teams count="1"><team><team_key>${tk(1)}</team_key><team_id>1</team_id><name>The Robs</name></team></teams></game></games></user></users>`);
+  routes[`league/${key}`] = wrap(leagueXml(L));
+  routes[`league/${key}/settings`] = settingsXml(L, { withGP });
+  routes[`league/${key}/standings`] = wrap(`<league>${leagueXml(L).slice(8, -9)}<standings><teams count="${n}">${teams.map(t => `<team><team_key>${tk(t)}</team_key><team_id>${t}</team_id><name>${teamName(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</name>${t === 1 ? '<is_owned_by_current_login>1</is_owned_by_current_login>' : ''}<url>x</url><team_logos><team_logo><size>large</size><url>x</url></team_logo></team_logos><waiver_priority>${t}</waiver_priority><number_of_moves>${t * 3}</number_of_moves><number_of_trades>1</number_of_trades><roster_adds><coverage_type>week</coverage_type><coverage_value>8</coverage_value><value>0</value></roster_adds><league_scoring_type>headpoint</league_scoring_type><has_draft_grade>0</has_draft_grade><managers><manager><manager_id>${t}</manager_id><nickname>m${t}</nickname></manager></managers><team_points><coverage_type>season</coverage_type><season>2026</season><total>${6000 + t * 150}.5</total></team_points><team_standings><rank>${t}</rank><playoff_seed>${t}</playoff_seed><outcome_totals><wins>${(t * 3) % (cur)}</wins><losses>${cur - 1 - (t * 3) % cur}</losses><ties>0</ties><percentage>.500</percentage></outcome_totals><points_for>${6000 + t * 150}.5</points_for><points_against>6500</points_against></team_standings></team>`).join('')}</teams></standings></league>`);
+  for (let w = 1; w <= end; w++) {
+    const pairs = []; const order = teams.slice(); for (let i = 0; i < w; i++) order.push(order.splice(1, 1)[0]);
+    for (let i = 0; i < n; i += 2) pairs.push([order[i], order[i + 1]]);
+    const status = w < cur ? 'postevent' : w === cur ? 'midevent' : 'preevent';
+    const pts = (t) => w < cur ? 800 + ((t * 37 + w * 11) % 300) : w === cur ? 300 + t * 10 : 0;
+    routes[`league/${key}/scoreboard;week=${w}`] = wrap(`<league>${leagueXml(L).slice(8, -9)}<scoreboard><week>${w}</week><matchups count="${pairs.length}">${pairs.map(([a, b]) => `<matchup><week>${w}</week><week_start>2026-12-15</week_start><week_end>2026-12-21</week_end><status>${status}</status><is_playoffs>0</is_playoffs><is_consolation>0</is_consolation><is_matchup_recap_available>0</is_matchup_recap_available><teams count="2">${[a, b].map(t => `<team><team_key>${tk(t)}</team_key><team_id>${t}</team_id><name>${t}</name><team_points><coverage_type>week</coverage_type><week>${w}</week><total>${pts(t).toFixed(2)}</total></team_points><team_projected_points><coverage_type>week</coverage_type><week>${w}</week><total>999.99</total></team_projected_points></team>`).join('')}</teams></matchup>`).join('')}</matchups></scoreboard></league>`);
+  }
+  for (const t of teams) {
+    const ps = players.filter(p => p.owner === t);
+    routes[`team/${tk(t)}/roster/players`] = wrap(`<team><team_key>${tk(t)}</team_key><team_id>${t}</team_id><name>x</name><roster><coverage_type>date</coverage_type><date>2026-12-18</date><is_editable>1</is_editable><players count="${ps.length}">${ps.map(p => playerXml(p, `<selected_position><coverage_type>date</coverage_type><date>2026-12-18</date><position>${p.slot}</position><is_flex>0</is_flex></selected_position>`)).join('')}</players></roster></team>`);
+  }
+  const fas = players.filter(p => p.owner === 0), wvs = players.filter(p => p.owner === -1);
+  for (const s of [0, 25, 50, 75]) routes[`league/${key}/players;status=FA;sort=AR;start=${s};count=25`] = wrap(`<league><league_key>${key}</league_key><players count="${fas.slice(s, s + 25).length}">${fas.slice(s, s + 25).map(p => playerXml(p)).join('')}</players></league>`);
+  routes[`league/${key}/players;status=W;sort=AR;start=0;count=25`] = wrap(`<league><league_key>${key}</league_key><players count="${wvs.length}">${wvs.map(p => playerXml(p)).join('')}</players></league>`);
+  // batched player lookups are answered dynamically
+  const playersRoute = (path) => {
+    const m = path.match(/^league\/[^/]+\/players;player_keys=([^/;]+)(.*)$/); if (!m) return null;
+    const ps = m[1].split(',').map(k => byId[+k.split('.p.')[1]]).filter(Boolean);
+    const rest = m[2];
+    const type = (rest.match(/stats;type=(\w+)/) || [])[1];
+    const out = rest.startsWith(';out=');
+    return wrap(`<league><league_key>${key}</league_key><players count="${ps.length}">${ps.map(p => playerXml(p, type ? statBlock(p, type) : out ? `<percent_owned><coverage_type>week</coverage_type><week>8</week><value>${p.owner > 0 ? 80 + p.id % 20 : p.id % 40}</value><delta>0</delta></percent_owned><draft_analysis><average_pick>${p.owner > 0 ? (p.id % 150 + 1) + '.4' : '-'}</average_pick><average_round>-</average_round><average_cost>-</average_cost><percent_drafted>0</percent_drafted></draft_analysis>` : '')).join('')}</players></league>`);
+  };
+  const owned = players.filter(p => p.owner > 0);
+  routes[`league/${key}/draftresults`] = wrap(`<league><league_key>${key}</league_key><draft_results count="${owned.length}">${owned.map((p, i) => `<draft_result><pick>${i + 1}</pick><round>${Math.floor(i / n) + 1}</round><team_key>${tk(p.owner)}</team_key><player_key>${pkey(p)}</player_key></draft_result>`).join('')}</draft_results></league>`);
+  const f0 = fas[0], o0 = owned[0], o1 = owned[20];
+  routes[`league/${key}/transactions`] = wrap(`<league><league_key>${key}</league_key><transactions count="3">
+<transaction><transaction_key>${key}.tr.3</transaction_key><transaction_id>3</transaction_id><type>trade</type><status>successful</status><timestamp>1797100000</timestamp><trader_team_key>${tk(o0.owner)}</trader_team_key><tradee_team_key>${tk(o1.owner)}</tradee_team_key><players count="2"><player><player_key>${pkey(o0)}</player_key><player_id>${o0.id}</player_id><name><full>x</full></name><transaction_data><type>trade</type><source_type>team</source_type><source_team_key>${tk(o1.owner)}</source_team_key><destination_type>team</destination_type><destination_team_key>${tk(o0.owner)}</destination_team_key></transaction_data></player><player><player_key>${pkey(o1)}</player_key><player_id>${o1.id}</player_id><name><full>y</full></name><transaction_data><type>trade</type><source_type>team</source_type><source_team_key>${tk(o0.owner)}</source_team_key><destination_type>team</destination_type><destination_team_key>${tk(o1.owner)}</destination_team_key></transaction_data></player></players></transaction>
+<transaction><transaction_key>${key}.tr.2</transaction_key><transaction_id>2</transaction_id><type>add/drop</type><status>successful</status><timestamp>1797000000</timestamp><players count="2"><player><player_key>${pkey(o0)}</player_key><player_id>${o0.id}</player_id><name><full>x</full></name><transaction_data><type>add</type><source_type>waivers</source_type><destination_type>team</destination_type><destination_team_key>${tk(o1.owner)}</destination_team_key></transaction_data></player><player><player_key>${pkey(f0)}</player_key><player_id>${f0.id}</player_id><name><full>z</full></name><transaction_data><type>drop</type><source_type>team</source_type><source_team_key>${tk(o1.owner)}</source_team_key><destination_type>waivers</destination_type></transaction_data></player></players></transaction>
+<transaction><transaction_key>${key}.tr.1</transaction_key><transaction_id>1</transaction_id><type>add</type><status>failed</status><timestamp>1796000000</timestamp><players count="0"></players></transaction>
+</transactions></league>`);
+  return { L, players, routes, route: (path) => routes[path] ?? playersRoute(path) };
+}
+
+module.exports = { makeLeague, wrap, leagueXml, MODS };
