@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="A mobile-first fantasy basketball tool for a 10-team Yahoo head-to-head points league. Sort and filter player stats, build hypothetical trades with players and draft picks to get a letter grade, projected fantasy points, wins added and an acceptance meter, see projected final standings and a predicted playoff bracket, and browse a radar of waiver pickups and buy-low trade targets. Black and white with a mint accent and a floating glass MENU pill that opens the sections, like a sports stats app or trade analyzer.">
+<meta name="claude:search" content="A mobile-first fantasy basketball tool for a 10-team Yahoo head-to-head points league. Sort and filter player stats, build hypothetical trades with players and draft picks to get a letter grade, projected fantasy points, wins added and an acceptance meter, see projected final standings and a predicted playoff bracket, and browse a radar of waiver pickups and buy-low trade targets. Black with gold and orange accents and a glossy gold logo and a floating glass MENU pill that opens the sections, like a sports stats app or trade analyzer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e6e6e6,#262626);--card:light-dark(#f5f5f5,#151515);--mint:#b8f5d0;--mintInk:light-dark(#0b5a33,#b8f5d0);--bad:light-dark(#c62828,#ff7a7a);--good:light-dark(#0b7a43,#7ef0ae);--warn:light-dark(#9a6200,#ffcc66)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e6e6e6,#262626);--card:light-dark(#f5f5f5,#151515);--mint:#ffc21c;--mintInk:light-dark(#b34a00,#ffb020);--bad:light-dark(#c62828,#ff7a7a);--good:light-dark(#0b7a43,#7ef0ae);--warn:light-dark(#9a6200,#ffcc66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden}
@@ -39,15 +39,15 @@ button{cursor:pointer}
 <body>
 
 <style>
-header.top{background:var(--mint);color:#0b0b0b;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+header.top{background:radial-gradient(120% 160% at 30% 0%,#4a2403 0%,#1a0c01 50%,#050302 100%);color:#f4f4f4;padding:calc(12px + env(safe-area-inset-top)) 0 14px;box-shadow:inset 0 -3px 0 #ff8a00}
 header.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header.top h1{font-size:30px;line-height:1.05;margin:0}
-header.top p{margin:2px 0 0;font-size:13px}
+header.top h1{font-size:30px;line-height:1.05;margin:0}header.top h1 img{display:block;height:clamp(62px,19vw,88px);width:auto;margin:0 0 4px -4px;filter:drop-shadow(0 2px 6px rgba(255,138,0,.25))}
+header.top p{margin:2px 0 0;font-size:13px;color:#ffcf6a}
 .recbox{display:flex;gap:16px;font-size:13px}
 .recbox b{display:block;font-family:"Space Grotesk";font-size:22px;line-height:1}
 </style>
 <div id="scroller"><header class="top"><div class="wrap">
-  <div><h1>ZenFantasy</h1><p>Long Island's Finest Fantasy · H2H points · updated <span id="upd">…</span></p></div>
+  <div><h1><img src="logo-header.webp" alt="ZenFantasy" width="720" height="226"></h1><p>Long Island's Finest Fantasy · H2H points · updated <span id="upd">…</span></p></div>
   <div class="recbox" id="myRec"></div>
 </div></header>
 
@@ -129,7 +129,7 @@ table.st tr:hover td{background:var(--card)}
 .kpis div{font-size:12px;opacity:.8}
 .kpis b{display:block;font-family:"Space Grotesk";font-size:24px;line-height:1.1;opacity:1}
 .res-body{padding:14px 16px;display:grid;gap:14px}
-.meter{position:relative;height:18px;border-radius:999px;background:linear-gradient(90deg,#ff6b6b 0%,#ffcc66 45%,#b8f5d0 75%,#3ddc84 100%)}
+.meter{position:relative;height:18px;border-radius:999px;background:linear-gradient(90deg,#ff6b6b 0%,#ff8a00 40%,#ffd54a 70%,#3ddc84 100%)}
 .needle{position:absolute;top:-6px;width:4px;height:30px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .35s}
 .mlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
 .why{margin:6px 0 0;padding-left:18px}
@@ -412,7 +412,7 @@ function evalTrade(tr){const ra=roster(tr.a),rb=roster(tr.b);
  return{dA,dB,netA,netB,winsA,winsB,prob,why,ms1,ra2,rb2,status}}
 const GRADES=[[250,'A+'],[170,'A'],[110,'A-'],[60,'B+'],[25,'B'],[0,'B-'],[-30,'C+'],[-70,'C'],[-120,'C-'],[-170,'D+'],[-230,'D'],[-300,'D-'],[-1e9,'F']];
 const grade=v=>GRADES.find(g=>v>=g[0])[1];
-const gColor=g=>g[0]==='A'?'#3ddc84':g[0]==='B'?'#b8f5d0':g[0]==='C'?'#ffcc66':'#ff6b6b';
+const gColor=g=>g[0]==='A'?'#3ddc84':g[0]==='B'?'#ffd54a':g[0]==='C'?'#ff9a3c':'#ff6b6b';
 const mLabel=p=>p<.15?'No shot':p<.35?'Long shot':p<.55?'Coin flip':p<.75?'Likely':'Smash accept';
 function sweetener(tr,base){if(base.prob>=.55)return null;let bestS=null;
  const cands=roster(tr.a).filter(i=>!tr.ga.includes(i)).map(i=>({...tr,ga:[...tr.ga,i],add:{p:i}}));
