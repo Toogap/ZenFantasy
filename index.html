@@ -85,7 +85,7 @@ table.st tr:hover td{background:var(--card)}
 </style>
 <main class="wrap">
 <section class="view" id="v-stats">
-  <h2>Player stats</h2>
+  <h2>Player finder</h2>
   <div class="mute" style="font-size:13px">Tap a column to sort. Tap a name or double-tap any row for the player card. Fantasy points use your league scoring.</div>
   <div class="bar">
     <input type="search" id="q" placeholder="Search player or NBA team" aria-label="Search players">
@@ -143,7 +143,7 @@ table.st tr:hover td{background:var(--card)}
 .srow .bar2 i{display:block;height:100%;background:var(--mintInk)}
 </style>
 <section class="view" id="v-trade">
-  <h2>Trade machine</h2>
+  <h2>Trade proposal</h2>
   <div class="mute small">Pick both teams, load players and picks, get the verdict. Grades use Yahoo rest-of-season projections blended with season and last-14 form, run through each team's best weekly lineup.</div>
   <div class="bar">
     <span class="small mute">Draft picks count like a</span>
@@ -211,7 +211,7 @@ table.st tr:hover td{background:var(--card)}
 .champ b{display:block;font-family:"Space Grotesk";font-size:28px;line-height:1.1;color:var(--mint)}
 </style>
 <section class="view" id="v-season">
-  <h2>Season projector</h2>
+  <h2>Projections</h2>
   <div class="mute small">Projected final standings and playoff bracket from 5,000 simulated seasons, using current rosters' projected weekly scores.</div>
   <div class="lead" id="sLead"></div>
   <h3 style="margin-bottom:8px">Projected final standings</h3>
@@ -324,6 +324,7 @@ $('#myRec').innerHTML=`<div><b>${TEAMS[MY].w}-${TEAMS[MY].l}</b>The Robs · ${ra
 
 /* ---------- stats view ---------- */
 const COLS=[['n','Player'],['fp','FP/G'],['f36','/36'],['fp14','L14'],['ppg','Proj'],['eos','EOS'],['trend','Trend'],['mpg','MPG'],['pts','PTS'],['reb','REB'],['ast','AST'],['st','STL'],['blk','BLK'],['to','TO'],['fgp','FG%'],['gp','GP'],['pfp','ROS'],['ros','Ros%'],['v','Value'],['own','Owner']];
+COLS.push(['age','Age'],['tpm','3PM'],['ftp','FT%'],['g7','G 7d'],['gnx','G nxt wk']);
 const POS=['All','PG','SG','SF','PF','C'];
 let S=store.get('stats',{sort:'fp',dir:-1,pos:'All',own:'all',health:'all',q:''});
 $('#posChips').innerHTML=POS.map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join('');
@@ -337,7 +338,7 @@ function renderStats(){
  const pfs=!!(window.PF&&PF.sorted('stats'));if(window.PF)L=PF.apply(L,'stats',pfs?null:{nosort:1});
  const k=pfs?'':S.sort;if(!pfs)L.sort((a,b)=>{const x=k==='own'?ownName(a.own):a[k],y=k==='own'?ownName(b.own):b[k];return(typeof x==='string'?x.localeCompare(y):x-y)*S.dir});
  $('#countLbl').textContent=L.length+' players';
- $('#tbl').innerHTML=`<thead><tr>${COLS.map(([c,l])=>`<th data-k="${c}" class="${c===k?'sorted':''}">${l}${c===k?(S.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${L.map(p=>`<tr><td><div class="pc1"><div class="rpic" data-pid="${p.id}"><img alt="" src="hs/lg/${p.id}.webp" loading="lazy"></div><div class="rinfo"><span class="pn" data-id="${p.id}">${esc(window.RH.ab(p.n))}${p.inj?` <span class="tag inj">${esc(p.inj)}</span>`:''}${p.own===MY?' <span class="tag mine">MINE</span>':''}</span><div class="l2">${p.pos.map(x=>`<span class="${window.RH.pc(x)}">${esc(x)}</span>`).join(',')} · ${esc(p.tm)}</div></div></div></td><td><b>${f1(p.fp)}</b></td><td>${p.f36?f1(p.f36):'–'}</td><td>${p.gp14?f1(p.fp14):'–'}</td><td>${p.ppg?f1(p.ppg):'–'}</td><td>${f1(p.eos)}</td><td class="${p.trend>2?'good':p.trend<-2?'bad':''}">${p.gp14>=2?sg(p.trend):'–'}</td><td>${f1(p.mpg)}</td><td>${f1(p.pts)}</td><td>${f1(p.reb)}</td><td>${f1(p.ast)}</td><td>${f1(p.st)}</td><td>${f1(p.blk)}</td><td>${f1(p.to)}</td><td>${p.fga?(p.fgp*100).toFixed(1):'–'}</td><td>${p.gp}</td><td>${p.pfp||'–'}</td><td>${p.ros}%</td><td>${f1(p.v)}</td><td>${p.own>0?esc(TEAMS[p.own].s):`<span class="tag fa">${ownName(p.own)}</span>`}</td></tr>`).join('')}</tbody>`;
+ $('#tbl').innerHTML=`<thead><tr>${COLS.map(([c,l])=>`<th data-k="${c}" class="${c===k?'sorted':''}">${l}${c===k?(S.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${L.map(p=>`<tr><td><div class="pc1"><div class="rpic" data-pid="${p.id}"><img alt="" src="hs/lg/${p.id}.webp" loading="lazy"></div><div class="rinfo"><span class="pn" data-id="${p.id}">${esc(window.RH.ab(p.n))}${p.inj?` <span class="tag inj">${esc(p.inj)}</span>`:''}${p.own===MY?' <span class="tag mine">MINE</span>':''}</span><div class="l2">${p.pos.map(x=>`<span class="${window.RH.pc(x)}">${esc(x)}</span>`).join(',')} · ${esc(p.tm)}</div></div></div></td><td><b>${f1(p.fp)}</b></td><td>${p.f36?f1(p.f36):'–'}</td><td>${p.gp14?f1(p.fp14):'–'}</td><td>${p.ppg?f1(p.ppg):'–'}</td><td>${f1(p.eos)}</td><td class="${p.trend>2?'good':p.trend<-2?'bad':''}">${p.gp14>=2?sg(p.trend):'–'}</td><td>${f1(p.mpg)}</td><td>${f1(p.pts)}</td><td>${f1(p.reb)}</td><td>${f1(p.ast)}</td><td>${f1(p.st)}</td><td>${f1(p.blk)}</td><td>${f1(p.to)}</td><td>${p.fga?(p.fgp*100).toFixed(1):'–'}</td><td>${p.gp}</td><td>${p.pfp||'–'}</td><td>${p.ros}%</td><td>${f1(p.v)}</td><td>${p.own>0?esc(TEAMS[p.own].s):`<span class="tag fa">${ownName(p.own)}</span>`}</td><td>${p.age??'–'}</td><td>${p.tpm!=null?f1(p.tpm):'–'}</td><td>${p.ftp!=null?(p.ftp*100).toFixed(0):'–'}</td><td>${p.g7??'–'}</td><td>${p.gnx??'–'}</td></tr>`).join('')}</tbody>`;
  store.set('stats',S);window.PF&&PF.mountAll();
 }
 $('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;window.PF&&PF.unsort&&PF.unsort('stats');if(S.sort===k)S.dir*=-1;else{S.sort=k;S.dir=(k==='n'||k==='own'||k==='to')?1:-1}renderStats();return}const n=e.target.closest('.pn');if(n)openPlayer(+n.dataset.id)});
@@ -507,11 +508,12 @@ function renderSeason(){const S5=seasonSim(PROJ,5000,true);const ids=[1,2,3,4,5,
  $('#sBracket').innerHTML=`<div class="rnd"><h3>Week 20 · Round 1</h3>${bye(sd[0])}${q1.html}${q2.html}${bye(sd[1])}</div><div class="rnd"><h3>Week 21 · Semifinals</h3>${s1.html}${s2.html}</div><div class="rnd"><h3>Week 22 · Final</h3>${f.html}</div><div class="champ">Projected champ<b>${esc(TEAMS[f.w].n)}</b><span class="small">${pct(S5.champ[f.w])} title odds across all sims · makes the final ${pct(S5.fin[f.w])}</span></div>`;
 }
 
+Object.assign(window.TL,{D,WEEKS,CURW,WK7,WK8,REG_LEFT,SEASON_WKS,SD,TSD,phi,winP,teamWeek,roster,seasonSim,playoffOdds,evalTrade,grade,gColor,mLabel,findPacks,PICKV,PMULT,ownedPicks,pickName,pickRd,pickOrig,openPlayer,trade:()=>T});
 /* ---------- routing ---------- */
-const VIEWS=['stats','roster','trade','season','radar'];const done={};
-function route(){closeSheet();let v=location.hash.slice(1);if(!VIEWS.includes(v))v=store.get('view','stats');
- VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[data-v="${x}"]`).classList.toggle('on',x===v)});
- if(v==='stats')renderStats();if(v==='trade')renderTrade();if(v==='radar'&&!done.radar){renderRadar();done.radar=1}if(v==='season'&&!done.season){renderSeason();done.season=1}if(v==='roster'&&window.renderRoster)renderRoster();
+const VIEWS=['stats','roster','trade','season','radar'].concat(window.ZP?window.ZP.views:[]);const ALIAS={radar:'crystal'};const done={};
+function route(){closeSheet();let v=location.hash.slice(1);v=ALIAS[v]||v;if(!VIEWS.includes(v)){v=store.get('view','roster');v=ALIAS[v]||v;if(!VIEWS.includes(v))v='roster'}
+ VIEWS.forEach(x=>{const el=$('#v-'+x);if(el)el.classList.toggle('on',x===v);const a=document.querySelector(`nav a[data-v="${x}"]`);if(a)a.classList.toggle('on',x===v)});
+ if(v==='stats')renderStats();if(v==='trade')renderTrade();if(v==='radar'&&!done.radar){renderRadar();done.radar=1}if(v==='season'&&!done.season){renderSeason();done.season=1}if(v==='roster'&&window.renderRoster)renderRoster();if(window.ZP)window.ZP.render(v);
  store.set('view',v);document.getElementById('scroller').scrollTop=0}
 window.addEventListener('hashchange',route);route();
 }).catch(e=>{console.error(e);document.getElementById('v-stats').classList.add('on');document.getElementById('v-stats').insertAdjacentHTML('afterbegin','<p class="bad">Couldn’t load the league data. Reload the page.</p>')});
@@ -547,14 +549,20 @@ nav.tabs{display:none!important}
 </div>
 <script>
 {
-const ITEMS=[["stats","Stats","Sort and search every player","#3ddc84"],["roster","Roster","Your lineup and every team's","#f2d46c"],["trade","Trade","Build a deal, get a grade","#8b6fe0"],["season","Season","Projected standings and bracket","#e8622c"],["radar","Radar","Pickups and trade targets","#2f7ad3"]];
+const SECS=[["ROSTER","#f2d46c",[["roster","Your Team","Your lineup, or flip to any team's","#f2d46c"],["waivers","Waiver Wire","Free agents and waiver pickups","#3ddc84"],["trade","Trade Proposal","Build a deal from scratch, get a grade","#8b6fe0"],["tfind","Trade Finder","Pick a target, get packages and odds","#c58bff"]]],
+["LEAGUE","#e8622c",[["standings","Standings","Records, streaks and playoff odds","#e8622c"],["tstats","Team Stats","Scoring, luck and roster strength","#ff9a3c"],["records","League Records","Highs, lows, streaks and leaders","#ffc21c"],["worder","Waiver Order","Who claims first","#9adf5a"],["rules","League Rules","Scoring, lineup and playoffs","#a8a8a8"],["lhist","League History","Week by week, draft and trades","#c9971f"],["tx","Transaction History","Every add, drop and trade","#58b6ff"],["season","Projections","Standings, bracket and matchups","#ff6d60"],["sim","Season Simulation","10,000 seasons: why and what to do","#ff4f9a"]]],
+["SCOUTING","#2f7ad3",[["stats","Player Finder","Deep filters on every player","#2f7ad3"],["scout","Scouting List","Reports on players you watch","#4ad7d1"],["trend","Trending Players","Risers, fallers and trade buzz","#7ef0ae"],["crystal","Crystal Ball Mode","Best moves to buy or sell","#b98cff"]]]];
+const ITEMS=SECS.flatMap(x=>x[2]);let openSec=null;
 const panel=document.getElementById('menuPanel'),btn=document.getElementById('menuBtn'),scrim=document.getElementById('menuScrim'),sw=document.getElementById('swarm'),engr=document.getElementById('engr');
 const reduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cur=()=>{const h=location.hash.slice(1);return ITEMS.some(i=>i[0]===h)?h:(ITEMS.find(i=>document.getElementById('v-'+i[0])?.classList.contains('on'))||ITEMS[0])[0]};
+const cur=()=>{let h=location.hash.slice(1);if(h==='radar')h='crystal';return ITEMS.some(i=>i[0]===h)?h:(ITEMS.find(i=>document.getElementById('v-'+i[0])?.classList.contains('on'))||ITEMS[0])[0]};
 const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
 const colOf=v=>hex((ITEMS.find(i=>i[0]===v)||ITEMS[0])[3]);
-panel.innerHTML=ITEMS.map(([v,l,s,c])=>`<button role="menuitem" data-v="${v}"><i style="background:${c}"></i><span><b>${l}</b><small>${s}</small></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></button>`).join('');
-const markCur=()=>panel.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.v===cur()));
+const CHK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>',CHV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+function drawPanel(){const c=cur();const os=openSec!=null?openSec:SECS.findIndex(x=>x[2].some(i=>i[0]===c));
+ panel.innerHTML=SECS.map(([n,col,its],si)=>`<button class="msec${si===os?' open':''}" data-sec="${si}" aria-expanded="${si===os}"><i style="background:${col}"></i><span><b>${n}</b><small>${its.map(i=>i[1]).join(' · ')}</small></span>${CHV}</button><div class="mgrp"${si===os?'':' hidden'}>${its.map(([v,l,s,cc])=>`<button role="menuitem" data-v="${v}"><i style="background:${cc}"></i><span><b>${l}</b><small>${s}</small></span>${CHK}</button>`).join('')}</div>`).join('')}
+drawPanel();
+const markCur=()=>{openSec=null;drawPanel();panel.querySelectorAll('button[data-v]').forEach(b=>b.classList.toggle('cur',b.dataset.v===cur()))};
 
 /* ---- glass pill (WebGL) ---- */
 const G={vibe:colOf(cur()),flash:0,press:0,px:.5,over:0};
@@ -656,8 +664,8 @@ function closeMenu(pick){if(state!=='open')return;state='closing';const v=pick||
  setTimeout(scramble,reduced()?0:180)}
 btn.addEventListener('click',()=>state==='closed'?openMenu():state==='open'&&closeMenu());
 scrim.addEventListener('click',()=>closeMenu());
-panel.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)closeMenu(b.dataset.v)});
-document.addEventListener('keydown',e=>{if(state!=='open')return;const bs=[...panel.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+panel.addEventListener('click',e=>{const sb=e.target.closest('button[data-sec]');if(sb){const si=+sb.dataset.sec;openSec=sb.classList.contains('open')?-1:si;drawPanel();panel.querySelectorAll('button[data-v]').forEach(b=>b.classList.toggle('cur',b.dataset.v===cur()));const f=panel.querySelector(`button[data-sec="${si}"]`);f&&f.focus({preventScroll:true});return}const b=e.target.closest('button[data-v]');if(b)closeMenu(b.dataset.v)});
+document.addEventListener('keydown',e=>{if(state!=='open')return;const bs=[...panel.querySelectorAll('button')].filter(b=>b.offsetParent),i=bs.indexOf(document.activeElement);
  if(e.key==='Escape'){e.preventDefault();closeMenu()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}});
 window.addEventListener('hashchange',()=>{if(state==='closed')G.vibe=colOf(cur())});
 window.addEventListener('resize',()=>{if(state==='open')return;sizeSw()});
@@ -1091,7 +1099,7 @@ body.addEventListener('dblclick',e=>e.preventDefault());
 {
 const DEF={q:'',pos:[],tm:'',own:'all',health:'all',minFp:0,minEos:0,minGp:0,minMpg:0,minRos:0,maxRos:100,hot:false,minsUp:false,beats:false,sort:'def',dir:-1,open:false};
 const SORTS=[['def','Default'],['fp','FP/G'],['f36','FPPG per 36'],['eos','End-of-season FP/G'],['fp14','Last 14 FP/G'],['ppg','Yahoo proj FP/G'],['trend','Trend (L14 vs season)'],['v','Trade value'],['pfp','ROS proj total'],['mpg','MPG'],['mpg14','MPG last 14'],['pts','Points'],['reb','Rebounds'],['ast','Assists'],['st','Steals'],['blk','Blocks'],['to','Turnovers'],['fgp','FG%'],['gp','Games played'],['ros','Rostered %'],['pre','Preseason rank'],['n','Name']];
-const CFG={stats:{nosearch:1,nopos:1,noown:1,nohealth:1},roster:{noown:1},radar:{},tradeA:{noown:1},tradeB:{noown:1}};
+const CFG={stats:{nosearch:1,nopos:1,noown:1,nohealth:1},roster:{noown:1},radar:{},tradeA:{noown:1},tradeB:{noown:1},waivers:{noown:1}};
 const ST={},CNT={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=k=>{if(!ST[k]){let s=null;try{s=JSON.parse(localStorage.getItem('tl_pf_'+k))}catch(e){}ST[k]={...DEF,...(s||{})};if(!Array.isArray(ST[k].pos))ST[k].pos=[]}return ST[k]};
@@ -1122,7 +1130,7 @@ function html(k){const s=load(k),c=CFG[k]||{},T=window.TL;const id=x=>`pf-${k}-$
  <div><div class="pf-lbl">Form</div><div class="pf-row"><button class="chip${s.hot?' on':''}" data-t="hot">Hot last 14</button><button class="chip${s.minsUp?' on':''}" data-t="minsUp">Minutes up</button><button class="chip${s.beats?' on':''}" data-t="beats">Proj beats season</button></div></div>
  <div class="pf-row" style="justify-content:space-between"><span class="pf-count" id="${id('cnt')}"></span><button class="chip" data-a="reset">Reset</button></div></div></div>`}
 function mountAll(){if(!window.TL)return;document.querySelectorAll('.pfhost').forEach(h=>{const k=h.dataset.host;h.innerHTML=html(k);const c=document.getElementById(`pf-${k}-cnt`);if(c&&CNT[k]!=null)c.textContent=CNT[k]+' players match'})}
-function rerender(k,fid){const T=window.TL;if(!T)return;if(k==='stats')T.rr.stats();else if(k==='radar')T.rr.radar();else if(k.startsWith('trade'))T.rr.trade();else if(k==='roster'&&window.renderRoster)window.renderRoster();
+function rerender(k,fid){const T=window.TL;if(!T)return;if(k==='stats')T.rr.stats();else if(k==='radar')T.rr.radar();else if(k.startsWith('trade'))T.rr.trade();else if(k==='roster'&&window.renderRoster)window.renderRoster();else if(window.ZP&&window.ZP.rerender)window.ZP.rerender(k);
  if(fid){const e=document.getElementById(fid);if(e){e.focus({preventScroll:true});if(e.type==='search'){const l=e.value.length;try{e.setSelectionRange(l,l)}catch(_){}}}}}
 const wrapOf=e=>e.target&&e.target.closest&&e.target.closest('.pf[data-pf]');
 document.addEventListener('input',e=>{const w=wrapOf(e);if(!w)return;const k=w.dataset.pf,f=e.target.dataset.f;if(!f)return;const s=load(k);
@@ -1139,5 +1147,6 @@ window.PF={apply(L,k,o){let r=filt(L,k);if(!(o&&o.nosort))r=sortL(r,k);CNT[k]=r.
 if(window.TL)mountAll();
 }
 </script>
+<script src="zf-pages.js"></script>
 </body>
 </html>
